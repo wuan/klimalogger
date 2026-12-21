@@ -27,7 +27,7 @@ def main():
     args = parser.parse_args()
 
     klimalogger.add_log_handler(klimalogger.logger.create_console_handler())
-    klimalogger.set_log_level(logging.WARN)
+    klimalogger.set_log_level(logging.WARNING)
     if args.debug:
         klimalogger.set_log_level(logging.DEBUG)
     elif args.verbose:

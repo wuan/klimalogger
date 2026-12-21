@@ -2,7 +2,7 @@ try:
     import logging
 
     root_logger = logging.getLogger(__name__)
-    root_logger.setLevel(logging.WARN)
+    root_logger.setLevel(logging.WARNING)
 
     log = root_logger
 except ImportError:
@@ -85,4 +85,4 @@ def client():
     return Client(sensors, store)
 
 
-__all__ = ["client", "Config", "DataBuilder"]
+__all__ = ["Config", "DataBuilder", "client"]

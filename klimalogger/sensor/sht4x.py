@@ -27,7 +27,7 @@ class SHT4xSensor(BaseSensor):
         # sht.mode = adafruit_sht4x.Mode.LOWHEAT_100MS
 
     def measure(self, data_builder: DataBuilder, measurements: Measurements) -> None:
-        (temperature, relative_humidity) = self.driver.measurements
+        temperature, relative_humidity = self.driver.measurements
 
         if temperature > -40.0:
             try:
