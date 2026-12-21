@@ -13,12 +13,17 @@ class DummyClient:
         self.on_connect = None
         self.on_disconnect = None
         self.connect_calls = 0
+        self.connect_async_calls = 0
         self.loop_started = False
         self.reconnect_calls = 0
         self.disconnected = False
 
     def connect(self, host, port):
         # record but do nothing
+        self.connect_calls += 1
+
+    def connect_async(self, host, port):
+        self.connect_async_calls += 1
         self.connect_calls += 1
 
     def loop_start(self):
@@ -128,6 +133,28 @@ def test_store_raises_when_client_unavailable(cfg, monkeypatch):
     store = QueueTransport(cfg)
     with pytest.raises(RuntimeError):
         store.store([build_entry()])
+
+
+def test_store_creates_client_if_initially_unavailable(cfg, monkeypatch):
+    dummy = DummyClient()
+    calls = {"count": 0}
+
+    def flaky(*a, **k):
+        calls["count"] += 1
+        if calls["count"] == 1:
+            raise RuntimeError("no mqtt")
+        return dummy
+
+    monkeypatch.setattr("klimalogger.transport.mqtt_client.Client", flaky)
+
+    store = QueueTransport(cfg)
+    assert store.client is None
+
+    store.store([build_entry()])
+
+    assert store.client is dummy
+    assert dummy.connect_async_calls == 1
+    assert len(dummy.published) == 1
 
 
 def test_del_disconnects_when_client_present(cfg, patch_client):
